@@ -43,7 +43,16 @@ p { margin:0 0 16px; }
 .btn.line { background:var(--line); }
 .btn small { display:block; font-size:16px; font-weight:400; }
 .link { display:inline-block; min-height:44px; padding:8px 0; color:var(--main); font-size:16px; background:none; border:0; font-family:inherit; text-decoration:underline; cursor:pointer; }
-video { display:block; width:100%; aspect-ratio:16/9; background:#efe3d9; border-radius:12px; }
+.screen-video { position:relative; width:100%; aspect-ratio:16/9; background:#efe3d9 url(img/poster.jpg) center/cover; border-radius:12px; overflow:hidden; }
+.screen-video video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:transparent; }
+.screen-video video.off { visibility:hidden; }
+.hint { color:var(--sub); font-size:16px; }
+#cont { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:auto; padding:12px 32px; z-index:2; }
+/* 横にすると画面いっぱいに(iPhoneでは動画の全画面が部品の切りかえで解けるため。2026-12-11) */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.playing .screen-video { position:fixed; inset:0; width:auto; aspect-ratio:auto; border-radius:0; z-index:10; background:#000; }
+}
+body.big .screen-video { position:fixed; inset:0; width:auto; aspect-ratio:auto; border-radius:0; z-index:10; background:#000; }
 .playbar { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 24px; }
 .legend { text-align:center; color:var(--sub); margin:0 0 16px; }
 .marks b { font-weight:700; }
@@ -92,9 +101,9 @@ footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--rule); fo
   </section>
 
   <section id="s_play" class="screen">
-    <div class="playwrap"><video id="v" playsinline preload="auto" poster="img/poster.jpg"></video></div>
-    <button class="btn" id="cont" type="button" hidden>続きを見る</button>
-    <div class="playbar"><button class="link" id="big" type="button">大きく見る(全画面)</button><button class="link" id="skip" type="button">動画をとばして結果を見る</button></div>
+    <div class="playwrap"><div class="screen-video" id="sv"><video id="v0" playsinline preload="auto"></video><video id="v1" class="off" playsinline preload="auto"></video><button class="btn" id="cont" type="button" hidden>続きを見る</button></div></div>
+    <p class="hint" id="hint">スマホを横にすると、大きく見られます。</p>
+    <div class="playbar"><button class="link" id="big" type="button">大きく見る</button><button class="link" id="skip" type="button">動画をとばして結果を見る</button></div>
   </section>
 
   <section id="s_card" class="screen">
@@ -217,24 +226,53 @@ async function preload() {
     $("load").textContent = done < seq.length ? "動画を読み込んでいます(" + done + " / " + seq.length + ")" : "準備ができました";
   }
 }
-const v = $("v");
-function playFrom(i) {
-  si = i;
-  if (si >= seq.length) { showCard(); return; }
-  v.src = urls[seq[si]] || ("parts/" + seq[si] + ".mp4");
-  $("cont").hidden = true;
-  v.play().catch(() => { $("cont").hidden = false; });   // iPhoneなどで続きの再生が止められたとき
+// 動画の枠を2つ使い、次の部品を裏で準備しておいて、終わった瞬間に切りかえる(2026-12-11 つなぎ目の間をなくす)
+const vids = [$("v0"), $("v1")];
+let cur = 0;
+function srcOf(i) { return urls[seq[i]] || ("parts/" + seq[i] + ".mp4"); }
+function prep(el, i) {
+  el.dataset.i = i;
+  if (i < seq.length) { el.src = srcOf(i); el.load(); }
 }
-v.addEventListener("ended", () => playFrom(si + 1));
-$("go").addEventListener("click", () => { show("s_play"); playFrom(0); });
-$("skip").addEventListener("click", () => { v.pause(); showCard(); });
-$("cont").addEventListener("click", () => { $("cont").hidden = true; v.play(); });
+function tryPlay(el) {
+  $("cont").hidden = true;
+  el.play().catch(() => { $("cont").hidden = false; });   // iPhoneなどで続きの再生が止められたとき
+}
+function startPlay() {   // ボタンを押したときに呼ぶ(2つの枠とも、押した操作の中で一度再生して、続けて再生できるようにする)
+  document.body.classList.add("playing");
+  show("s_play");
+  si = 0; cur = 0;
+  vids[0].classList.remove("off"); vids[1].classList.add("off");
+  prep(vids[0], 0);
+  prep(vids[1], 1);
+  vids[1].play().then(() => { vids[1].pause(); vids[1].currentTime = 0; }).catch(() => {});
+  tryPlay(vids[0]);
+}
+vids.forEach((el, n) => el.addEventListener("ended", () => {
+  if (n !== cur) return;
+  si++;
+  if (si >= seq.length) { showCard(); return; }
+  const nx = vids[1 - cur];
+  if (Number(nx.dataset.i) !== si) prep(nx, si);
+  nx.currentTime = 0;
+  tryPlay(nx);
+  nx.classList.remove("off"); el.classList.add("off");
+  cur = 1 - cur;
+  prep(el, si + 1);   // 終わった枠で、そのつぎを準備
+}));
+function stopAll() { vids.forEach((x) => x.pause()); document.body.classList.remove("playing", "big"); }
+$("go").addEventListener("click", startPlay);
+$("skip").addEventListener("click", () => { stopAll(); showCard(); });
+$("cont").addEventListener("click", () => tryPlay(vids[cur]));
 $("big").addEventListener("click", () => {
-  if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
-  else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  const el = $("sv");
+  if (el.requestFullscreen) { el.requestFullscreen().catch(() => document.body.classList.add("big")); }
+  else { document.body.classList.toggle("big"); }
 });
+$("sv").addEventListener("click", () => { if (document.body.classList.contains("big")) document.body.classList.remove("big"); });
 function showCard() {
-  try { if (document.fullscreenElement) document.exitFullscreen(); else if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch (e) {}
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  stopAll();
   const { t, lv } = result;
   $("c_name").textContent = "「" + t.name + "」タイプ";
   $("c_mean").textContent = "(" + t.mean + ")";
@@ -249,8 +287,8 @@ function showCard() {
   $("c_line").href = D.line;
   show("s_card");
 }
-$("again").addEventListener("click", () => { show("s_play"); playFrom(0); });
-$("restart").addEventListener("click", () => { v.pause(); show("s_start"); });
+$("again").addEventListener("click", startPlay);
+$("restart").addEventListener("click", () => { stopAll(); show("s_start"); });
 </script>
 </body>
 </html>
