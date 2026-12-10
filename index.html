@@ -19,7 +19,7 @@ body { color:var(--text); }   /* body に地の色を塗ると、背景の絵の
 .panel { background:var(--bg); border-radius:12px; padding:24px 16px 32px; }
 body { font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; font-size:16px; line-height:1.7; }
 main { max-width:640px; margin:0 auto; padding:72px 12px 32px; }
-body[data-screen="s_start"] main { padding-top:clamp(140px, 28vh, 240px); }   /* 始めの画面は空と坂の町を大きく見せる */
+body[data-screen="s_intro"] main { padding-top:clamp(140px, 28vh, 240px); }   /* 始めの画面は空と坂の町を大きく見せる */
 body[data-screen="s_card"] main { padding-top:clamp(96px, 16vh, 160px); }
 @media (min-width: 700px) { .panel { padding:32px 40px 40px; } main { padding-bottom:64px; } }
 .club { font-size:16px; color:var(--sub); }
@@ -54,6 +54,7 @@ p { margin:0 0 16px; }
 .screen-video video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:transparent; }
 .screen-video video.off { visibility:hidden; }
 .hint { color:var(--sub); font-size:16px; }
+.introv { display:block; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; margin-bottom:16px; }
 #cont { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:auto; padding:12px 32px; z-index:2; }
 /* 横にすると画面いっぱいに(iPhoneでは動画の全画面が部品の切りかえで解けるため。2026-12-11) */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -79,14 +80,22 @@ footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--rule); fo
 .load { color:var(--sub); text-align:center; margin-top:8px; }
 </style>
 </head>
-<body data-screen="s_start">
+<body data-screen="s_intro">
 <div class="scene" aria-hidden="true"></div>
 <main>
 <div class="panel">
   <div class="club">坂のまち よか体づくり部</div>
 
-  <section id="s_start" class="screen on">
+  <section id="s_intro" class="screen on">
     <h1><span>ねる・うごく・たべる</span><span>タイプチェック</span></h1>
+    <p><span class="w">はじめに、</span><span class="w">よか体づくり部の</span><span class="w">紹介動画をどうぞ。</span><span class="w">1分20秒ほどです。</span><span class="w">音が出ます。</span></p>
+    <div class="playwrap"><video id="introv" class="introv" controls playsinline preload="metadata" poster="img/intro_poster.jpg" src="movie/intro.mp4"></video></div>
+    <button class="btn" id="toCheck" type="button">チェックを始める</button>
+    <p class="note" style="margin-top:8px"><span class="w">動画を見なくても、</span><span class="w">すぐに始められます。</span></p>
+  </section>
+
+  <section id="s_start" class="screen">
+    <h2>チェックの前に</h2>
     <p class="lead"><span class="w">9問に答えると、</span><span class="w">あなたのタイプと</span><span class="w">今日の一歩を、</span><span class="w">動画でお伝えします。</span></p>
     <p><span class="w">答えるのは1分ほど、</span><span class="w">動画は1分〜1分半ほどです。</span><span class="w">音が出ます。</span></p>
     <p class="note"><span class="w">答えは、</span><span class="w">このスマホの中だけで</span><span class="w">使います。</span><span class="w">どこにも送りません。</span></p>
@@ -273,6 +282,9 @@ vids.forEach((el, n) => el.addEventListener("ended", () => {
 }));
 function stopAll() { vids.forEach((x) => x.pause()); document.body.classList.remove("playing", "big"); }
 $("go").addEventListener("click", startPlay);
+// 紹介動画 → チェックを始める(2026-12-11)
+$("toCheck").addEventListener("click", () => { $("introv").pause(); show("s_start"); });
+$("introv").addEventListener("ended", () => $("toCheck").scrollIntoView({ behavior: "smooth", block: "center" }));
 $("skip").addEventListener("click", () => { stopAll(); showCard(); });
 $("cont").addEventListener("click", () => tryPlay(vids[cur]));
 $("big").addEventListener("click", () => {
