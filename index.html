@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ねる・うごく・たべる タイプチェック|坂のまち よか体づくり部</title>
+<meta name="robots" content="noindex">
+<style>
+:root {
+  --bg:#fdf6f1; --text:#3f322c; --sub:#6f625b; --main:#2f8a68; --accent:#c4562e; --line:#06c755;
+  --sleep:#7a5fc0; --move:#c96a12; --eat:#5a8a1e; --rule:#e8dcd4;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+html, body { background:var(--bg); color:var(--text); }
+body { font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; font-size:16px; line-height:1.7; }
+main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
+.club { font-size:16px; color:var(--sub); }
+h1 { font-size:28px; line-height:1.4; font-weight:700; margin:16px 0 8px; text-align:center; }
+h1 span { display:inline-block; }
+h2 { font-size:28px; line-height:1.45; font-weight:700; margin:8px 0 24px; }
+p { margin:0 0 16px; }
+.note { color:var(--sub); }
+.screen { display:none; }
+.screen.on { display:block; }
+.lead { font-size:20px; margin:8px 0 24px; }
+.w { display:inline-block; }
+.ask { font-size:20px; font-weight:700; margin:32px 0 8px; }
+.opts { display:flex; flex-direction:column; gap:8px; }
+.opt { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:56px; padding:12px 16px;
+  background:#fff; color:var(--text); border:2px solid var(--rule); border-radius:12px; font:inherit; font-size:20px; text-align:left; cursor:pointer; }
+.opt small { font-size:16px; color:var(--sub); margin-left:8px; }
+.opt:active { border-color:var(--main); }
+.prog { display:flex; justify-content:space-between; align-items:baseline; margin-top:8px; }
+.prog .dom { font-size:20px; font-weight:700; }
+.prog .num { color:var(--sub); }
+.bar { height:8px; background:var(--rule); border-radius:12px; margin:8px 0 24px; overflow:hidden; }
+.bar i { display:block; height:100%; background:var(--main); width:0; }
+.back { margin-top:24px; background:none; border:0; color:var(--sub); font:inherit; text-decoration:underline; cursor:pointer; min-height:44px; }
+.btn { display:block; width:100%; min-height:56px; padding:12px 16px; border:0; border-radius:12px; background:var(--main); color:#fff;
+  font:inherit; font-size:20px; font-weight:700; text-align:center; text-decoration:none; cursor:pointer; }
+.btn[disabled] { opacity:.5; cursor:default; }
+.btn.line { background:var(--line); }
+.btn small { display:block; font-size:16px; font-weight:400; }
+.link { display:inline-block; min-height:44px; padding:8px 0; color:var(--main); font-size:16px; background:none; border:0; font-family:inherit; text-decoration:underline; cursor:pointer; }
+video { display:block; width:100%; aspect-ratio:16/9; background:#efe3d9; border-radius:12px; }
+.playbar { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 24px; }
+.legend { text-align:center; color:var(--sub); margin:0 0 16px; }
+.marks b { font-weight:700; }
+.crew img { max-width:88px; }
+.playwrap { margin:8px -8px 16px; }
+.type { text-align:center; margin:24px 0 8px; }
+.type .you { font-size:20px; }
+.type .name { font-size:36px; line-height:1.35; font-weight:700; color:var(--accent); margin:8px 0; }
+.type .mean { color:var(--sub); }
+.marks { text-align:center; font-size:20px; margin:8px 0 16px; }
+.marks span { margin:0 8px; white-space:nowrap; }
+.crew { display:flex; justify-content:center; align-items:flex-end; gap:0; margin:8px 0 24px; }
+.crew img { width:24%; max-width:120px; height:auto; }
+.gotoline p { margin-bottom:8px; }
+.after { margin-top:24px; display:flex; gap:24px; flex-wrap:wrap; }
+footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--rule); font-size:16px; color:var(--sub); }
+.load { color:var(--sub); text-align:center; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="club">坂のまち よか体づくり部</div>
+
+  <section id="s_start" class="screen on">
+    <h1><span>ねる・うごく・たべる</span><span>タイプチェック</span></h1>
+    <p class="lead"><span class="w">9問に答えると、</span><span class="w">あなたのタイプと</span><span class="w">今日の一歩を、</span><span class="w">動画でお伝えします。</span></p>
+    <p><span class="w">答えるのは1分ほど、</span><span class="w">動画は1分〜1分半ほどです。</span><span class="w">音が出ます。</span></p>
+    <p class="note"><span class="w">答えは、</span><span class="w">このスマホの中だけで</span><span class="w">使います。</span><span class="w">どこにも送りません。</span></p>
+    <div class="ask">年代を選んでください</div>
+    <div class="opts" id="ages"></div>
+  </section>
+
+  <section id="s_q" class="screen">
+    <div class="prog"><span class="dom" id="q_dom"></span><span class="num" id="q_num"></span></div>
+    <div class="bar"><i id="q_bar"></i></div>
+    <h2 id="q_title"></h2>
+    <div class="opts" id="q_opts"></div>
+    <button class="back" id="q_back" type="button">ひとつ前にもどる</button>
+  </section>
+
+  <section id="s_ready" class="screen">
+    <h2>答え終わりました</h2>
+    <p>結果は動画でお伝えします。音が出るので、まわりの人と一緒に見てね。</p>
+    <button class="btn" id="go" type="button" disabled>結果の動画を見る</button>
+    <div class="load" id="load">動画を読み込んでいます</div>
+  </section>
+
+  <section id="s_play" class="screen">
+    <div class="playwrap"><video id="v" playsinline preload="auto" poster="img/poster.jpg"></video></div>
+    <button class="btn" id="cont" type="button" hidden>続きを見る</button>
+    <div class="playbar"><button class="link" id="big" type="button">大きく見る(全画面)</button><button class="link" id="skip" type="button">動画をとばして結果を見る</button></div>
+  </section>
+
+  <section id="s_card" class="screen">
+    <div class="type">
+      <div class="you">あなたは</div>
+      <div class="name" id="c_name"></div>
+      <div class="mean" id="c_mean"></div>
+    </div>
+    <div class="marks" id="c_marks"></div>
+    <p class="legend"><span class="w">◎ 整っている</span> <span class="w">○ あと少し</span> <span class="w">△ 伸びしろ</span></p>
+    <p><span class="w">あなたは何タイプ?</span> <span class="w">となりの人と、</span><span class="w">くらべてみてね。</span></p>
+    <div class="gotoline">
+      <p><span class="w">公式LINEでは、</span><span class="w">おうちでできる、</span><span class="w">もっとくわしいチェックに答えると、</span><span class="w">その答えから、</span><span class="w">あなたに合わせた動画を</span><span class="w">お送りします。</span><span class="w">今日の答えは送られません。</span></p>
+      <a class="btn line" id="c_line" href="#" target="_blank" rel="noopener">公式LINEを開く<small>友だち追加の画面が開きます</small></a>
+      <p class="note" style="margin-top:8px"><span class="w">友だち追加は無料です。</span><span class="w">いつでもブロックできます。</span></p>
+    </div>
+    <div class="crew">
+      <img src="img/neyoka.png" alt="ねる係のネヨカ"><img src="img/coach.png" alt="コーチ"><img src="img/umaka.png" alt="たべる係のウマカ"><img src="img/karuka.png" alt="うごく係のカルカ">
+    </div>
+    <div class="after">
+      <button class="link" id="again" type="button">動画をもう一度見る</button>
+      <button class="link" id="restart" type="button">最初から答えなおす</button>
+    </div>
+  </section>
+
+  <footer>
+    <p><span class="w">このチェックは、</span><span class="w">生活習慣をふり返るためのもので、</span><span class="w">病気の診断ではありません。</span></p>
+    声 <span class="w">VOICEVOX:麒ヶ島宗麟/</span><span class="w">VOICEVOX:あんこもん/</span><span class="w">VOICEVOX:ずんだもん/</span><span class="w">VOICEVOX:春歌ナナ</span><br>
+    BGM <span class="w">「野良猫は宇宙を目指した」</span><span class="w">しゃろう(OpenTracks)</span>
+  </footer>
+</main>
+<script>
+const D = {"ages": [{"label": "3〜5歳", "note": "おうちの人が答えてね", "ver": "kids", "key": "3〜5歳"}, {"label": "小学生", "note": "おうちの人と答えてね", "ver": "kids", "key": "小学生"}, {"label": "中学生", "note": "", "ver": "kids", "key": "中学生"}, {"label": "高校生", "note": "16〜18歳", "ver": "kids", "key": "高校生(16〜18歳)"}, {"label": "19〜64歳", "note": "", "ver": "adult", "key": null}, {"label": "65歳以上", "note": "", "ver": "senior", "key": null}], "qs": {"kids": [{"id": "K_s1", "dom": "sleep", "title": "ふだん(平日)、1日に何時間くらい眠っていますか(昼寝もふくむ)", "choices": [{"label": "7時間未満", "score": null, "flag": null}, {"label": "7〜8時間", "score": null, "flag": null}, {"label": "8〜9時間", "score": null, "flag": null}, {"label": "9〜10時間", "score": null, "flag": null}, {"label": "10〜11時間", "score": null, "flag": null}, {"label": "11時間以上", "score": null, "flag": null}], "byAge": {"3〜5歳": [0, 0, 0, 1, 2, 2], "小学生": [0, 0, 1, 2, 2, 2], "中学生": [0, 1, 2, 2, 1, 1], "高校生(16〜18歳)": [0, 1, 2, 2, 1, 1]}}, {"id": "K_s2", "dom": "sleep", "title": "寝る前の1時間に、スマホ・タブレット・テレビ・ゲームを見ることは", "choices": [{"label": "ほとんどない", "score": 2, "flag": null}, {"label": "週に2〜3日", "score": 1, "flag": null}, {"label": "ほぼ毎日", "score": 0, "flag": null}], "byAge": null}, {"id": "K_s3", "dom": "sleep", "title": "朝、すっきり起きられていますか", "choices": [{"label": "たいてい", "score": 2, "flag": null}, {"label": "ときどき", "score": 1, "flag": null}, {"label": "あまり起きられない", "score": 0, "flag": null}], "byAge": null}, {"id": "K_m1", "dom": "move", "title": "息がはずむくらい体を動かす時間(外遊び・体育・習い事・部活など)は、1日あわせてどれくらいですか", "choices": [{"label": "30分未満", "score": 0, "flag": null}, {"label": "30分〜1時間", "score": 1, "flag": null}, {"label": "1時間以上", "score": 2, "flag": null}], "byAge": null}, {"id": "K_m2", "dom": "move", "title": "走る・跳ぶ遊びや運動をする日は、1週間に何日ありますか", "choices": [{"label": "0〜1日", "score": 0, "flag": null}, {"label": "2日", "score": 1, "flag": null}, {"label": "3日以上", "score": 2, "flag": null}], "byAge": null}, {"id": "K_m3", "dom": "move", "title": "勉強以外で画面(スマホ・ゲーム・動画など)を見る時間は、1日どれくらいですか", "choices": [{"label": "1時間未満", "score": 2, "flag": null}, {"label": "1〜2時間", "score": 1, "flag": null}, {"label": "2時間以上", "score": 0, "flag": null}], "byAge": null}, {"id": "K_e1", "dom": "eat", "title": "朝ごはんを食べていますか", "choices": [{"label": "毎日食べる", "score": 2, "flag": null}, {"label": "食べない日がある", "score": 1, "flag": null}, {"label": "ほとんど食べない", "score": 0, "flag": null}], "byAge": null}, {"id": "K_e2", "dom": "eat", "title": "甘い飲み物(ジュース・炭酸飲料・スポーツドリンク・甘い乳飲料など)を飲むのは", "choices": [{"label": "ほとんど飲まない", "score": 2, "flag": null}, {"label": "週に数回", "score": 1, "flag": null}, {"label": "毎日", "score": 0, "flag": null}], "byAge": null}, {"id": "K_e3", "dom": "eat", "title": "家族やだれかと一緒に食べることは", "choices": [{"label": "ほぼ毎日", "score": 2, "flag": null}, {"label": "週に数回", "score": 1, "flag": null}, {"label": "ほとんどない", "score": 0, "flag": null}], "byAge": null}], "adult": [{"id": "A_s1", "dom": "sleep", "title": "ふだん(平日)の睡眠時間は", "choices": [{"label": "5時間未満", "score": 0, "flag": null}, {"label": "5〜6時間", "score": 0, "flag": null}, {"label": "6〜7時間", "score": 2, "flag": null}, {"label": "7〜8時間", "score": 2, "flag": null}, {"label": "8〜9時間", "score": 2, "flag": null}, {"label": "9時間以上", "score": 1, "flag": null}], "byAge": null}, {"id": "A_s2", "dom": "sleep", "title": "ここ1か月、睡眠で休養がとれていますか", "choices": [{"label": "十分とれている", "score": 2, "flag": null}, {"label": "まあまあとれている", "score": 2, "flag": null}, {"label": "あまりとれていない", "score": 1, "flag": null}, {"label": "まったくとれていない", "score": 0, "flag": null}], "byAge": null}, {"id": "A_s3", "dom": "sleep", "title": "休日に起きる時刻は、平日とくらべて", "choices": [{"label": "ほとんど同じ(差が1時間未満)", "score": 2, "flag": null}, {"label": "1〜2時間おそい", "score": 1, "flag": null}, {"label": "2時間以上おそい", "score": 0, "flag": null}], "byAge": null}, {"id": "A_m1", "dom": "move", "title": "歩く・家事・仕事などで体を動かす時間は、1日あわせてどれくらいですか", "choices": [{"label": "30分未満", "score": 0, "flag": null}, {"label": "30分〜1時間", "score": 1, "flag": null}, {"label": "1時間以上", "score": 2, "flag": null}], "byAge": null}, {"id": "A_m2", "dom": "move", "title": "筋トレ(自分の体重を使う運動もふくむ)をする日は、1週間に何日ですか", "choices": [{"label": "0日", "score": 0, "flag": null}, {"label": "1日", "score": 1, "flag": null}, {"label": "2日以上", "score": 2, "flag": null}], "byAge": null}, {"id": "A_m3", "dom": "move", "title": "1日に座っている時間(仕事・移動・テレビなど)は", "choices": [{"label": "6時間未満", "score": 2, "flag": null}, {"label": "6〜8時間", "score": 1, "flag": null}, {"label": "8時間以上", "score": 0, "flag": null}], "byAge": null}, {"id": "A_e2", "dom": "eat", "title": "主食(ごはん・パン・めん)・主菜(肉・魚・卵・大豆)・副菜(野菜・きのこ・海藻)がそろう食事が1日2回以上ある日は", "choices": [{"label": "ほぼ毎日", "score": 2, "flag": null}, {"label": "週に4〜5日", "score": 1, "flag": null}, {"label": "週に3日以下", "score": 0, "flag": null}], "byAge": null}, {"id": "A_e3", "dom": "eat", "title": "野菜のおかずは、1日に何皿くらい食べますか(小鉢1つ=1皿)", "choices": [{"label": "2皿以下", "score": 0, "flag": null}, {"label": "3〜4皿", "score": 1, "flag": null}, {"label": "5皿以上", "score": 2, "flag": null}], "byAge": null}, {"id": "A_e5", "dom": "eat", "title": "汁物・めん類の汁・漬物を、1日に何回くらいとりますか", "choices": [{"label": "1回以下", "score": 2, "flag": null}, {"label": "2回", "score": 1, "flag": null}, {"label": "3回以上", "score": 0, "flag": null}], "byAge": null}], "senior": [{"id": "S_s1", "dom": "sleep", "title": "寝床に入ってから出るまでの時間(眠っていない時間もふくむ)は", "choices": [{"label": "7時間未満", "score": 2, "flag": null}, {"label": "7〜8時間", "score": 2, "flag": null}, {"label": "8〜9時間", "score": 1, "flag": null}, {"label": "9時間以上", "score": 0, "flag": null}], "byAge": null}, {"id": "S_s2", "dom": "sleep", "title": "ここ1か月、睡眠で休養がとれていますか", "choices": [{"label": "十分とれている", "score": 2, "flag": null}, {"label": "まあまあとれている", "score": 2, "flag": null}, {"label": "あまりとれていない", "score": 1, "flag": null}, {"label": "まったくとれていない", "score": 0, "flag": null}], "byAge": null}, {"id": "S_s3", "dom": "sleep", "title": "昼寝は1日どれくらいですか", "choices": [{"label": "しない", "score": 2, "flag": null}, {"label": "30分未満", "score": 2, "flag": null}, {"label": "30分〜1時間", "score": 1, "flag": null}, {"label": "1時間以上", "score": 0, "flag": null}], "byAge": null}, {"id": "S_m1", "dom": "move", "title": "歩く・家事・畑仕事などで体を動かす時間は、1日あわせてどれくらいですか", "choices": [{"label": "20分未満", "score": 0, "flag": null}, {"label": "20〜40分", "score": 1, "flag": null}, {"label": "40分以上", "score": 2, "flag": null}], "byAge": null}, {"id": "S_m2", "dom": "move", "title": "筋力やバランスの運動(体操・立ち座り・かかと上げなど)をする日は、1週間に何日ですか", "choices": [{"label": "0日", "score": 0, "flag": null}, {"label": "1〜2日", "score": 1, "flag": null}, {"label": "3日以上", "score": 2, "flag": null}], "byAge": null}, {"id": "S_m3", "dom": "move", "title": "この1年間に転んだことがありますか", "choices": [{"label": "いいえ", "score": 2, "flag": null}, {"label": "はい", "score": 0, "flag": "video"}], "byAge": null}, {"id": "S_e1", "dom": "eat", "title": "6か月間で2〜3kg以上の体重減少がありましたか", "choices": [{"label": "いいえ", "score": 2, "flag": null}, {"label": "はい", "score": 0, "flag": "video"}], "byAge": null}, {"id": "S_e2", "dom": "eat", "title": "肉・魚・卵・大豆製品のどれかを、1日に何回食べますか", "choices": [{"label": "3回(毎食)", "score": 2, "flag": null}, {"label": "2回", "score": 1, "flag": null}, {"label": "1回以下", "score": 0, "flag": null}], "byAge": null}, {"id": "S_e5", "dom": "eat", "title": "半年前に比べて固いものが食べにくくなりましたか", "choices": [{"label": "いいえ", "score": 2, "flag": null}, {"label": "はい", "score": 0, "flag": null}], "byAge": null}]}, "adj": [{"item": "S_s1", "answer": "7時間未満", "if_item": "S_s2", "if_answers": ["あまりとれていない", "まったくとれていない"], "score": 1, "note": "寝床にいる時間は短いが、休養感がとれていないので1点(下限がないため)"}, {"item": "A_m3", "answer": "8時間以上", "if_item": "A_m1", "if_answers": ["1時間以上"], "score": 1, "note": "座る時間は長いが、体を動かす時間が1時間以上あるので1点(Ekelund 2016)"}], "types": {"◎◎◎": {"no": 1, "name": "ぜんぶよかよか", "mean": "全部いいね"}, "◎◎○": {"no": 2, "name": "寝てよか動いてよか", "mean": "寝るのも動くのもいい"}, "◎◎△": {"no": 3, "name": "ごはんはこれから", "mean": "ごはんはこれから"}, "◎○◎": {"no": 4, "name": "寝てよか食べてよか", "mean": "寝るのも食べるのもいい"}, "◎○○": {"no": 5, "name": "ぐっすり寝るとがじまん", "mean": "ぐっすり寝るのが自慢"}, "◎○△": {"no": 6, "name": "よう寝るばってん", "mean": "よく寝るけど…"}, "◎△◎": {"no": 7, "name": "あとはさるくだけ", "mean": "あとは歩くだけ"}, "◎△○": {"no": 8, "name": "休むとが上手か", "mean": "休むのが上手"}, "◎△△": {"no": 9, "name": "ねむりはだれにも負けん", "mean": "眠りは誰にも負けない"}, "○◎◎": {"no": 10, "name": "動いてよか食べてよか", "mean": "動くのも食べるのもいい"}, "○◎○": {"no": 11, "name": "坂道さるく名人", "mean": "坂道を歩く名人"}, "○◎△": {"no": 12, "name": "ごはんより先に体の動く", "mean": "ごはんより先に体が動く"}, "○○◎": {"no": 13, "name": "うまかもん名人", "mean": "おいしいものの名人"}, "○○○": {"no": 14, "name": "まんべんなくちゃんぽん", "mean": "どれもまんべんなく、あと一歩"}, "○○△": {"no": 15, "name": "ごはんば整えたらよか", "mean": "ごはんを整えるといい"}, "○△◎": {"no": 16, "name": "食べるとが一番の楽しみ", "mean": "食べるのが一番の楽しみ"}, "○△○": {"no": 17, "name": "ゆっくりしとる", "mean": "のんびりしている"}, "○△△": {"no": 18, "name": "ねむりが頼り", "mean": "眠りが頼り"}, "△◎◎": {"no": 19, "name": "昼は全力、夜はのびしろ", "mean": "昼は全力、夜は伸びしろ"}, "△◎○": {"no": 20, "name": "がんばり屋さん", "mean": "がんばり屋さん"}, "△◎△": {"no": 21, "name": "体力勝負", "mean": "体力勝負"}, "△○◎": {"no": 22, "name": "ごはんが元気のもと", "mean": "ごはんが元気のもと"}, "△○○": {"no": 23, "name": "ねむりがのびしろ", "mean": "眠りが伸びしろ"}, "△○△": {"no": 24, "name": "ひと休みしよか", "mean": "ひと休みしようか"}, "△△◎": {"no": 25, "name": "ごはんはお手のもん", "mean": "ごはんは得意"}, "△△○": {"no": 26, "name": "これからぐんぐん", "mean": "これからぐんぐん伸びる"}, "△△△": {"no": 27, "name": "今日からちょっとずつ", "mean": "今日から少しずつ"}}, "line": "https://lin.ee/xBXEWiP"};
+const DOM = { sleep: ["ねる", "var(--sleep)"], move: ["うごく", "var(--move)"], eat: ["たべる", "var(--eat)"] };
+const ORDER = ["sleep", "move", "eat"];
+const $ = (id) => document.getElementById(id);
+let age = null, qs = [], ans = [], qi = 0, seq = [], urls = {}, si = 0;
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0, 0);
+}
+function optButton(label, small, onClick) {
+  const b = document.createElement("button");
+  b.className = "opt"; b.type = "button";
+  b.innerHTML = "<span></span>" + (small ? "<small></small>" : "");
+  b.firstChild.textContent = label;
+  if (small) b.lastChild.textContent = small;
+  b.addEventListener("click", onClick);
+  return b;
+}
+D.ages.forEach((a, i) => $("ages").appendChild(optButton(a.label, a.note, () => { age = a; qs = D.qs[a.ver]; ans = []; qi = 0; showQ(); })));
+
+function showQ() {
+  const q = qs[qi];
+  $("q_dom").textContent = DOM[q.dom][0];
+  $("q_dom").style.color = DOM[q.dom][1];
+  $("q_num").textContent = (qi + 1) + " / " + qs.length;
+  $("q_bar").style.width = (qi / qs.length * 100) + "%";
+  $("q_title").textContent = q.title;
+  const box = $("q_opts"); box.innerHTML = "";
+  q.choices.forEach((c, ci) => box.appendChild(optButton(c.label, "", () => {
+    ans[qi] = ci; qi++;
+    if (qi < qs.length) showQ(); else finish();
+  })));
+  show("s_q");
+}
+$("q_back").addEventListener("click", () => { if (qi > 0) { qi--; showQ(); } else show("s_start"); });
+
+function scoreOf(i) {
+  const q = qs[i], ci = ans[i];
+  let s = q.byAge ? q.byAge[age.key][ci] : q.choices[ci].score;
+  D.adj.forEach((a) => {   // 点数の調整(採点の正本と同じ)
+    if (a.item !== q.id || q.choices[ci].label !== a.answer) return;
+    const j = qs.findIndex((x) => x.id === a.if_item);
+    if (j >= 0 && a.if_answers.includes(qs[j].choices[ans[j]].label)) s = a.score;
+  });
+  return s;
+}
+let result = null;
+function finish() {
+  const sc = qs.map((_, i) => scoreOf(i));
+  const sum = { sleep: 0, move: 0, eat: 0 };
+  qs.forEach((q, i) => { sum[q.dom] += sc[i]; });
+  const lv = {};
+  ORDER.forEach((d) => { lv[d] = sum[d] >= 5 ? "◎" : (sum[d] >= 3 ? "○" : "△"); });
+  const t = D.types[ORDER.map((d) => lv[d]).join("")];
+  const consult = age.ver === "senior" && qs.some((q, i) => q.choices[ans[i]].flag === "video");
+  seq = ["intro", "type_" + String(t.no).padStart(2, "0")];
+  const cand = qs.map((q, i) => ({ q, i, s: sc[i], d: ORDER.indexOf(q.dom) }))
+    .filter((x) => lv[x.q.dom] !== "◎")
+    .sort((a, b) => a.s - b.s || a.d - b.d || a.i - b.i);
+  const br = (q) => "bridge_" + q.dom + "_" + (lv[q.dom] === "○" ? "o" : "x");
+  if (!cand.length) {
+    seq.push("allgood", "keep_" + age.ver);
+  } else {
+    const a = cand[0];
+    seq.push(br(a.q), "step_" + a.q.id);
+    const b = cand.find((x) => x.q.dom !== a.q.dom);
+    if (b) seq.push("more", br(b.q), "step_" + b.q.id);
+  }
+  if (consult) seq.push("consult");
+  seq.push("tonari", "close");
+  result = { t, lv };
+  show("s_ready");
+  preload();
+}
+async function preload() {
+  $("go").disabled = true; let done = 0;
+  $("load").textContent = "動画を読み込んでいます";
+  for (const n of seq) {
+    if (!urls[n]) {
+      try {
+        const r = await fetch("parts/" + n + ".mp4");
+        urls[n] = URL.createObjectURL(await r.blob());
+      } catch (e) { urls[n] = "parts/" + n + ".mp4"; }
+    }
+    done++;
+    if (done >= Math.min(3, seq.length)) $("go").disabled = false;
+    $("load").textContent = done < seq.length ? "動画を読み込んでいます(" + done + " / " + seq.length + ")" : "準備ができました";
+  }
+}
+const v = $("v");
+function playFrom(i) {
+  si = i;
+  if (si >= seq.length) { showCard(); return; }
+  v.src = urls[seq[si]] || ("parts/" + seq[si] + ".mp4");
+  $("cont").hidden = true;
+  v.play().catch(() => { $("cont").hidden = false; });   // iPhoneなどで続きの再生が止められたとき
+}
+v.addEventListener("ended", () => playFrom(si + 1));
+$("go").addEventListener("click", () => { show("s_play"); playFrom(0); });
+$("skip").addEventListener("click", () => { v.pause(); showCard(); });
+$("cont").addEventListener("click", () => { $("cont").hidden = true; v.play(); });
+$("big").addEventListener("click", () => {
+  if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+  else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+});
+function showCard() {
+  try { if (document.fullscreenElement) document.exitFullscreen(); else if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch (e) {}
+  const { t, lv } = result;
+  $("c_name").textContent = "「" + t.name + "」タイプ";
+  $("c_mean").textContent = "(" + t.mean + ")";
+  $("c_marks").innerHTML = "";
+  ORDER.forEach((d) => {
+    const s = document.createElement("span");
+    const b = document.createElement("b");
+    b.textContent = DOM[d][0]; b.style.color = DOM[d][1];
+    s.appendChild(b); s.appendChild(document.createTextNode(" " + lv[d]));
+    $("c_marks").appendChild(s);
+  });
+  $("c_line").href = D.line;
+  show("s_card");
+}
+$("again").addEventListener("click", () => { show("s_play"); playFrom(0); });
+$("restart").addEventListener("click", () => { v.pause(); show("s_start"); });
+</script>
+</body>
+</html>
