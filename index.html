@@ -274,10 +274,13 @@ function finish() {
   if (!cand.length) {
     seq.push("allgood", "keep_" + age.ver);
   } else {
-    const a = cand[0];
-    seq.push(br(a.q), "step_" + a.q.id); picks.push(a.q);
-    const b = cand.find((x) => x.q.dom !== a.q.dom);
-    if (b) { seq.push("more", br(b.q), "step_" + b.q.id); picks.push(b.q); }
+    // ○か△の分野には必ず一歩を伝える。3分野とも○△なら3つとも(2026-12-11 ユーザー決定)。
+    // 順は点数の低い設問から(同点は ねる→うごく→たべる、その中では設問の順)。2つ目からは「もうひとつ、いくよ!」を挟む
+    cand.forEach((x) => {
+      if (picks.some((q) => q.dom === x.q.dom)) return;
+      if (picks.length) seq.push("more");
+      seq.push(br(x.q), "step_" + x.q.id); picks.push(x.q);
+    });
   }
   if (consult) seq.push("consult");
   seq.push("tonari", "close");
